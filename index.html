@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ADI Lead Changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181b);--panel:light-dark(#f7f7f5,#1f2226);--line:light-dark(#e3e3df,#33373c);--ink:light-dark(#1a1a1a,#ececec);--muted:light-dark(#62625e,#a3a6ab);--bad:light-dark(#c4302b,#ff7a70);--ok:light-dark(#1d7a3a,#5fd38a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:clamp(30px,4.2vw,44px);line-height:1.08;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.lede{font-size:18px;margin:0 0 8px;max-width:64ch}
+.asof{color:var(--muted);font-size:14px;margin:0 0 28px}
+h2{font-size:19px;font-weight:600;margin:40px 0 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.tl{color:var(--muted);font-size:13px;margin:0 0 6px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
+.big small{font-family:Inter,system-ui,sans-serif;font-size:15px;color:var(--muted)}
+.chg{font-size:15px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.bad{color:var(--bad)}
+.ok{color:var(--ok)}
+.scroll{overflow-x:auto;padding:6px 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plat{color:var(--muted);font-size:13px}
+.notes{color:var(--muted);font-size:13px;margin-top:28px;line-height:1.6}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ADI paid search: where the leads went</h1>
+  <p class="lede">Google leads fell over the last 30 days, mostly in the brand campaign, Brazil and Asia-Pacific. Bing leads rose. More Google spend is going to keywords that bring no leads.</p>
+  <p class="asof">Google Ads and Microsoft Advertising data through Dec 3, 2026</p>
+
+  <h2>Leads now vs. the period before</h2>
+  <p class="sub">Each period compared with the period of the same length just before it</p>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Keywords that still get clicks but stopped bringing leads</h2>
+  <p class="sub">Google, last 30 days vs. the 30 days before</p>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Keyword</th><th>Campaign</th><th class="n">Clicks before</th><th class="n">Clicks now</th><th class="n">Leads before</th><th class="n">Leads now</th></tr></thead>
+      <tbody id="kw"></tbody>
+    </table>
+  </div>
+
+  <h2>Leads by campaign</h2>
+  <p class="sub">Last 30 days (Nov 4 – Dec 3) vs. the 30 days before (Oct 5 – Nov 3), biggest losses first</p>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Campaign</th><th class="n">Clicks before</th><th class="n">Clicks now</th><th class="n">Leads before</th><th class="n">Leads now</th><th class="n">Change in leads</th></tr></thead>
+      <tbody id="camp"></tbody>
+    </table>
+  </div>
+
+  <p class="notes">Last 14 days: Nov 20 – Dec 3 vs. Nov 6 – 19. Last 30 days: Nov 4 – Dec 3 vs. Oct 5 – Nov 3. Leads are form submissions counted by each ad platform, rounded to whole numbers. Keyword spend excludes Performance Max.</p>
+</div>
+<script>
+{
+  const totals = [
+    ['Google · last 14 days', 1438, 1106, 29.20, 25.38],
+    ['Google · last 30 days', 3081, 2807, 109.94, 63.01],
+    ['Bing · last 14 days', 498, 233, 8, 13],
+    ['Bing · last 30 days', 515, 823, 20, 24]
+  ];
+  const zeroLead = { prior: [6085.09, 16318.95], now: [7314.97, 12511.33] };
+  const keywords = [
+    ['air dimensions inc', 'Google Brand (US)', 31, 29, 5.5, 0],
+    ['adi pumps', 'Google Brand (US)', 29, 17, 3.5, 0],
+    ['bomba de diafragma para gases', 'Google Brazil', 24, 39, 3, 0],
+    ['Bomba química', 'Google Spanish-speaking markets', 129, 101, 5, 2],
+    ['atex pompe', 'Google France', 32, 26, 2, 0],
+    ['bombas de alto vacío', 'Google Spanish-speaking markets', 20, 12, 2, 0],
+    ['high vacuum pump', 'Google US (non-brand)', 15, 23, 1, 0],
+    ['membran pumpe', 'Google Germany & Switzerland', 17, 18, 1, 0]
+  ];
+  const campaigns = [
+    ['Brand (US)', 'Google', 216, 149, 24.41, 8.98],
+    ['Brazil (Portuguese)', 'Google', 205, 157, 12.00, 0],
+    ['Asia-Pacific (English)', 'Google', 496, 375, 12.91, 3.49],
+    ['Canada', 'Google', 130, 137, 10.96, 3.98],
+    ['France (French)', 'Google', 203, 144, 5.50, 1.50],
+    ['US (non-brand)', 'Google', 363, 327, 14.16, 10.46],
+    ['Spanish-speaking markets', 'Google', 600, 608, 19.47, 16.69],
+    ['Australia (paused Nov 16)', 'Google', 81, 16, 1.02, 0],
+    ['Webshop search', 'Google', 127, 96, 3, 2],
+    ['Webshop Performance Max', 'Google', 0, 127, 0, 0],
+    ['Webshop Shopping (paused)', 'Google', 22, 0, 0, 0],
+    ['UK', 'Google', 75, 108, 2.50, 2.98],
+    ['Europe (English)', 'Google', 251, 179, 2, 4],
+    ['Germany & Switzerland', 'Google', 108, 162, 1, 2.96],
+    ['South Korea', 'Google', 181, 202, 1, 4.98],
+    ['Brand (Europe)', 'Google', 23, 20, 0, 0.98],
+    ['Brand (US)', 'Bing', 109, 114, 13, 12],
+    ['North America', 'Bing', 252, 292, 4, 9],
+    ['Canada', 'Bing', 69, 51, 3, 3],
+    ['Asia-Pacific', 'Bing', 76, 269, 0, 0],
+    ['Germany', 'Bing', 9, 84, 0, 0],
+    ['Spanish-speaking markets', 'Bing', 0, 13, 0, 0]
+  ];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sign = (v) => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v);
+  const pct = (a, b) => Math.round((b - a) / a * 100);
+  const cls = (v) => (v < 0 ? 'bad' : v > 0 ? 'ok' : '');
+  const fmt = (v) => v.toLocaleString('en-US');
+
+  const tiles = totals.map(([label, cp, cn, lp, ln]) => {
+    const lc = pct(lp, ln), cc = pct(cp, cn);
+    return `<div class="card"><p class="tl">${esc(label)}</p><p class="big">${Math.round(ln)} <small>vs. ${Math.round(lp)} leads</small></p><p class="chg">Leads <span class="${cls(lc)}">${sign(lc)}%</span> · Clicks ${sign(cc)}%</p></div>`;
+  });
+  const share = (p) => Math.round(p[0] / p[1] * 100);
+  tiles.push(`<div class="card"><p class="tl">Google keyword spend with no leads · last 30 days</p><p class="big">${share(zeroLead.now)}%</p><p class="chg">was ${share(zeroLead.prior)}% the 30 days before</p></div>`);
+  document.getElementById('tiles').innerHTML = tiles.join('');
+
+  document.getElementById('kw').innerHTML = keywords.map(([k, c, cp, cn, lp, ln]) =>
+    `<tr><td>${esc(k)}</td><td>${esc(c)}</td><td class="n">${cp}</td><td class="n">${cn}</td><td class="n">${lp}</td><td class="n">${ln}</td></tr>`).join('');
+
+  document.getElementById('camp').innerHTML = campaigns
+    .map(([name, plat, cp, cn, lp, ln]) => ({ name, plat, cp, cn, lp: Math.round(lp), ln: Math.round(ln) }))
+    .map((r) => ({ ...r, ch: r.ln - r.lp }))
+    .sort((a, b) => a.ch - b.ch || b.cp - a.cp)
+    .map((r) => `<tr><td><span class="plat">${esc(r.plat)} · </span>${esc(r.name)}</td><td class="n">${fmt(r.cp)}</td><td class="n">${fmt(r.cn)}</td><td class="n">${r.lp}</td><td class="n">${r.ln}</td><td class="n ${cls(r.ch)}">${sign(r.ch)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
